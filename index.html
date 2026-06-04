@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Control Panel (User Tracking Mode)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            transform: scale(0.9);
+            opacity: 0;
+            animation: fadeIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            display: none;
+        }
+
+        /* ডেভলপার প্যানেলটি একটু বড় করা হয়েছে যাতে ইউজার লিস্ট সুন্দর দেখায় */
+        #devSettingsCard {
+            max-width: 600px;
+        }
+
+        @keyframes fadeIn {
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .active { display: block; }
+
+        h2 {
+            margin-bottom: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #00f2fe, #4facfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #bdc3c7;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            outline: none;
+            transition: 0.3s;
+            font-size: 16px;
+        }
+
+        .input-group select option {
+            background: #203a43;
+            color: #fff;
+        }
+
+        .input-group input:focus {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #00f2fe, #4facfe);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.6);
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-on {
+            background: linear-gradient(to right, #11998e, #38ef7d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(56, 239, 125, 0.4);
+        }
+
+        .btn-off {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 75, 43, 0.4);
+        }
+
+        .dev-link {
+            display: block;
+            margin-top: 20px;
+            color: #a0a0a0;
+            font-size: 13px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .dev-link:hover {
+            color: #00f2fe;
+            text-shadow: 0 0 5px rgba(0, 242, 254, 0.5);
+        }
+
+        .status-text {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #e0e0e0;
+            word-break: break-all;
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        /* ইউজার লিস্ট টেবিল স্টাইল */
+        .user-table-container {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        th {
+            background: rgba(255,255,255,0.1);
+            color: #00f2fe;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ১. লগইন পেজ -->
+    <div class="card active" id="loginCard">
+        <h2>Enter Password</h2>
+        <div class="input-group">
+            <label>Your Device IP/ID</label>
+            <input type="text" id="userFingerprintDisplay" value="Fetching Identity..." disabled style="font-size:12px; color:#00f2fe;">
+        </div>
+        <div class="input-group">
+            <label>Login Password</label>
+            <input type="password" id="loginPassword" placeholder="Connecting Firebase..." disabled>
+        </div>
+        <button class="btn-primary" id="loginBtn" onclick="handleLogin()" disabled>Connecting...</button>
+    </div>
+
+    <!-- ২. মেইন ড্যাশবোর্ড -->
+    <div class="card" id="dashboardCard">
+        <h2>Control Panel</h2>
+        <div class="input-group">
+            <label>UID Number</label>
+            <input type="number" id="uidInput" placeholder="e.g. 13149642" value="13149642">
+        </div>
+        <div class="input-group">
+            <label>Time (Seconds)</label>
+            <input type="number" id="timeInput" placeholder="e.g. 30" value="30">
+        </div>
+        
+        <div class="btn-container">
+            <button class="btn-on" onclick="triggerAction('on')">ON</button>
+            <button class="btn-off" onclick="triggerAction('off')">OFF</button>
+        </div>
+        <div class="status-text" id="statusDisplay"></div>
+        <a href="#" class="dev-link" onclick="showDevAuth()">Developer Settings</a>
+    </div>
+
+    <!-- ৩. ডেভেলপার অথেন্টিকেশন গেট -->
+    <div class="card" id="devAuthCard">
+        <h2>Developer Auth</h2>
+        <div class="input-group">
+            <label>Developer Secret Key</label>
+            <input type="password" id="devKeyInput" placeholder="Enter dev password">
+        </div>
+        <button class="btn-primary" onclick="handleDevAuth()">Verify & Enter</button>
+        <a href="#" class="dev-link" onclick="backToDashboard()">Back to Dashboard</a>
+    </div>
+
+    <!-- ৪. ডেভলপার কাস্টমাইজেশন সেটিং (ইউজার ট্র্যাকিং ও পাসওয়ার্ড চেইঞ্জার) -->
+    <div class="card" id="devSettingsCard">
+        <h2>Dev Control Center</h2>
+        
+        <p style="font-size: 13px; margin-bottom: 10px; color:#4facfe; text-align:left;">👥 Active Users & Addresses:</p>
+        <div class="user-table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Device ID/IP</th>
+                        <th>Location/Info</th>
+                        <th>Current Pass</th>
+                    </tr>
+                </thead>
+                <tbody id="userListTable">
+                    <tr><td colspan="3" style="text-align:center;">Loading users...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <hr style="margin: 15px 0; border: 0; border-top: 1px solid rgba(255,255,255,0.1);">
+        
+        <p style="font-size: 13px; margin-bottom: 10px; color:#ff416c; text-align:left;">🔧 Change Anyone's Password:</p>
+        <div class="input-group">
+            <label>Select User Device ID</label>
+            <select id="userSelectDropdown">
+                <option value="">-- Choose User --</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>New Password for Selected User</label>
+            <input type="text" id="targetUserNewPass" placeholder="Enter new password">
+        </div>
+        <button class="btn-primary" onclick="changeSelectedUserPassword()">Change User Password</button>
+        
+        <a href="#" class="dev-link" onclick="backToDashboard()">Exit Dev Mode</a>
+    </div>
+
+    <!-- Firebase SDK Scripts (CDN) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDTsnXkGahCE3KHsszr-o9Pi9MV846w7nE",
+            authDomain: "sifat-b3d09.firebaseapp.com",
+            databaseURL: "https://sifat-b3d09-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "sifat-b3d09",
+            storageBucket: "sifat-b3d09.firebasestorage.app",
+            messagingSenderId: "944180971869",
+            appId: "1:944180971869:web:bb22c0697a3f1f80d8c0b4",
+            measurementId: "G-WH07QHCBKP"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        window.DEV_PASS = "developer71"; // ডেভেলপার প্যানেলের ব্যাকআপ পাসওয়ার্ড
+        window.CURRENT_USER_ID = "";
+        window.ALL_USERS_DATA = {};
+
+        // ১. পেজ ওপেন হতেই ইউজারের আইপি ও ডিভাইস ট্র্যাক করা
+        window.addEventListener('DOMContentLoaded', async () => {
+            let userId = localStorage.getItem('tracked_user_id');
+            if(!userId) {
+                // একটি ইউনিক ছোট আইডি তৈরি করা (যেমন: User-af32)
+                userId = "User-" + Math.random().toString(36).substring(2, 7);
+                localStorage.setItem('tracked_user_id', userId);
+            }
+            window.CURRENT_USER_ID = userId;
+            document.getElementById('userFingerprintDisplay').value = userId;
+
+            let ipAddress = "Unknown IP";
+            let locationInfo = "Unknown Location";
+
+            // একটি ফ্রি API দিয়ে ইউজারের আইপি এবং কান্ট্রি/সিটি ট্র্যাক করা
+            try {
+                let response = await fetch('https://ipapi.co/json/');
+                let ipData = await response.json();
+                ipAddress = ipData.ip || "Unknown IP";
+                locationInfo = `${ipData.city || ""}, ${ipData.country_name || "Unknown"}`;
+            } catch(e) {
+                locationInfo = navigator.userAgent.substring(0, 30); // আইপি ব্লক থাকলে ব্রাউজার ইনফো নেবে
+            }
+
+            // ইউজারের তথ্য এবং একটি ডিফল্ট পাসওয়ার্ড (যেমন: 999) ফায়ারবেসে পাঠিয়ে দেওয়া (যদি আগে থেকে না থাকে)
+            const userRef = ref(database, 'users/' + userId);
+            get(userRef).then((snapshot) => {
+                if(!snapshot.exists()) {
+                    set(userRef, {
+                        id: userId,
+                        ip: ipAddress,
+                        address: locationInfo,
+                        password: "999", // প্রথমবার ডিফল্ট পাসওয়ার্ড ৯৯৯ সেট হবে
+                        last_seen: new Date().toLocaleString()
+                    });
+                } else {
+                    // যদি ইউজার আগে থেকেই থাকে, শুধু আইপি আর লাস্ট সিন আপডেট হবে
+                    update(userRef, {
+                        ip: ipAddress,
+                        address: locationInfo,
+                        last_seen: new Date().toLocaleString()
+                    });
+                }
+            });
+
+            // রিয়েল-টাইমে ফায়ারবেস থেকে ডেভলপার পাসওয়ার্ড পড়া
+            get(ref(database, 'dev password')).then((snapshot) => {
+                if(snapshot.exists()) window.DEV_PASS = snapshot.val().toString().trim();
+            });
+
+            enableLoginFields();
+
+            // ডেভলপার প্যানেলের জন্য রিয়েল-টাইমে সব ইউজারের ডাটা লিসেন করা
+            onValue(ref(database, 'users'), (snapshot) => {
+                if(snapshot.exists()) {
+                    window.ALL_USERS_DATA = snapshot.val();
+                    renderUserManagement();
+                }
+            });
+        });
+
+        function enableLoginFields() {
+            document.getElementById('loginPassword').disabled = false;
+            document.getElementById('loginPassword').placeholder = "Enter your custom password";
+            document.getElementById('loginBtn').disabled = false;
+            document.getElementById('loginBtn').innerText = "Login";
+        }
+
+        // ২. নির্দিষ্ট ইউজারের নিজস্ব পাসওয়ার্ড দিয়ে লগইন চেক
+        window.handleLogin = function() {
+            const inputPass = document.getElementById('loginPassword').value.trim();
+            
+            // ফায়ারবেস থেকে এই নির্দিষ্ট ইউজারের কারেন্ট পাসওয়ার্ড চেক করা
+            get(ref(database, 'users/' + window.CURRENT_USER_ID)).then((snapshot) => {
+                if(snapshot.exists()) {
+                    const userData = snapshot.val();
+                    if(inputPass === userData.password.toString().trim()) {
+                        switchCard('loginCard', 'dashboardCard');
+                    } else {
+                        alert('ভুল পাসওয়ার্ড! আপনি আপনার জন্য নির্ধারিত সঠিক পাসওয়ার্ডটি দিন।');
+                    }
+                } else {
+                    alert('ইউজার ডাটা পাওয়া যায়নি। পেজটি রিফ্রেশ করুন।');
+                }
+            });
+        }
+
+        // ৩. ডেভলপার প্যানেলে ইউজারদের অ্যাড্রেস শো করা এবং ড্রপডাউন রেডি করা
+        function renderUserManagement() {
+            const tbody = document.getElementById('userListTable');
+            const dropdown = document.getElementById('userSelectDropdown');
+            
+            tbody.innerHTML = "";
+            // ড্রপডাউন প্রথম অপশন রেখে ক্লিয়ার করা
+            dropdown.innerHTML = '<option value="">-- Choose User --</option>';
+
+            Object.keys(window.ALL_USERS_DATA).forEach(key => {
+                const user = window.ALL_USERS_DATA[key];
+                
+                // টেবিল রো তৈরি
+                const row = `<tr>
+                    <td><b>${user.id}</b><br><span style="color:#a0a0a0; font-size:10px;">${user.ip}</span></td>
+                    <td>${user.address}<br><span style="color:#888; font-size:10px;">${user.last_seen}</span></td>
+                    <td style="color:#38ef7d; font-weight:bold;">${user.password}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+
+                // ড্রপডাউন অপশন তৈরি
+                const option = document.createElement('option');
+                option.value = user.id;
+                option.innerText = `${user.id} (${user.ip})`;
+                dropdown.appendChild(option);
+            });
+        }
+
+        // ৪. ডেভলপার প্যানেল থেকে যেকোনো ইউজারের পাসওয়ার্ড পরিবর্তন করা
+        window.changeSelectedUserPassword = function() {
+            const targetId = document.getElementById('userSelectDropdown').value;
+            const newPass = document.getElementById('targetUserNewPass').value.trim();
+
+            if(!targetId || !newPass) {
+                alert("অনুগ্রহ করে ইউজার সিলেক্ট করুন এবং নতুন পাসওয়ার্ডটি লিখুন!");
+                return;
+            }
+
+            // ফায়ারবেসে ওই নির্দিষ্ট ইউজারের নোডে গিয়ে পাসওয়ার্ড পরিবর্তন
+            set(ref(database, `users/${targetId}/password`), newPass)
+            .then(() => {
+                alert(`🎉 ${targetId}-এর পাসওয়ার্ড সফলভাবে পরিবর্তন হয়ে "${newPass}" হয়েছে!`);
+                document.getElementById('targetUserNewPass').value = "";
+            })
+            .catch(() => {
+                alert("❌ পাসওয়ার্ড পরিবর্তন ব্যর্থ হয়েছে!");
+            });
+        }
+
+        // ডেভলপার পাসওয়ার্ড ভেরিফিকেশন
+        window.handleDevAuth = function() {
+            const devKey = document.getElementById('devKeyInput').value.trim();
+            if (devKey === window.DEV_PASS) {
+                switchCard('devAuthCard', 'devSettingsCard');
+                document.getElementById('devKeyInput').value = ""; 
+            } else {
+                alert('ভুল পাসওয়ার্ড! ডেভেলপার অ্যাক্সেস ডিনাইড।');
+            }
+        }
+    </script>
+
+    <!-- UI কন্ট্রোল এবং অ্যাকশন স্ক্রিপ্ট -->
+    <script>
+        function switchCard(currentId, nextId) {
+            const current = document.getElementById(currentId);
+            const next = document.getElementById(nextId);
+            current.style.animation = "none";
+            current.offsetHeight; 
+            current.classList.remove('active');
+            next.classList.add('active');
+        }
+
+        function showDevAuth() { switchCard('dashboardCard', 'devAuthCard'); }
+
+        function backToDashboard() {
+            const activeCard = document.querySelector('.card.active').id;
+            switchCard(activeCard, 'dashboardCard');
+        }
+
+        function triggerAction(type) {
+            const uid = document.getElementById('uidInput').value;
+            const time = document.getElementById('timeInput').value;
+            const statusDisplay = document.getElementById('statusDisplay');
+            
+            if(!uid) { alert('অনুগ্রহ করে একটি UID দিন।'); return; }
+
+            // উইন্ডো অবজেক্ট থেকে এপিআই ইউআরএল ব্যাকআপ নেওয়া
+            const apiUrl = "http://194.233.70.231:6019/bd/max";
+            let finalUrl = "";
+            if (type === 'on') {
+                if(!time) { alert('টাইম (Time) দেওয়া বাধ্যতামূলক!'); return; }
+                finalUrl = `${apiUrl}?uid=${uid}&time=${time}`;
+            } else if (type === 'off') {
+                finalUrl = `${apiUrl}?uid=${uid}&action=stop`;
+            }
+
+            statusDisplay.style.display = "block";
+            statusDisplay.innerText = "Requesting: " + finalUrl;
+
+            fetch(finalUrl, { mode: 'no-cors' })
+            .then(() => {
+                statusDisplay.innerHTML = `🟢 Action <b>${type.toUpperCase()}</b> executed successfully!`;
+            })
+            .catch(err => {
+                statusDisplay.innerHTML = `❌ Request sent, but network error occurred.`;
+            });
+        }
+    </script>
+</body>
+</html>
